@@ -1,0 +1,221 @@
+<!DOCTYPE html><html lang="en" data-theme="halloween"> <head><meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/Plinky_LPE/favicon.svg"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v6.4.8"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet"><title>Plinky - Lucky Phoenix Edition</title><link rel="stylesheet" href="/Plinky_LPE/_astro/Layout.Dn-mT-_y.css"></head> <body class="h-screen overflow-hidden"> <div class="h-full max-w-[1440px] mx-auto flex flex-col"> <!-- Topbar --> <div class="navbar bg-base-300 border-b border-base-content/10 shrink-0 z-10 px-4"> <label for="nav-drawer" class="btn btn-ghost btn-square lg:hidden"> <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </label>  <a href="/Plinky_LPE/" class="btn btn-ghost text-xl">Plinky - Lucky Phoenix Edition</a>  </div> <!-- Body --> <div class="flex-1 overflow-hidden"> <div class="drawer lg:drawer-open h-full"> <input id="nav-drawer" type="checkbox" class="drawer-toggle"> <div class="drawer-content flex h-full overflow-hidden"> <!-- Main content --> <main class="flex-1 overflow-y-auto p-8">    <div class="prose max-w-none"> <h2 id="nrpn-implementation">NRPN implementation</h2>
+<ol>
+<li><a href="#1-setting-parameter-and-modulation-values-through-nrpn">Setting parameter and modulation values through NRPN</a></li>
+<li><a href="#2-nrpn-parameter-ids">NRPN Parameter ids</a></li>
+</ol>
+<hr>
+<h3 id="1-setting-parameter-and-modulation-values-through-nrpn">1. Setting parameter and modulation values through NRPN</h3>
+<p>All parameter values and modulation depths can be set with 14 bit precision through NRPNs with the following values:</p>
+<ul>
+<li>The MSB defining what you want to set</li>
+<li>The LSB defining what parameter you want to set it on, by <a href="#2-nrpn-parameter-ids">Table 2</a></li>
+<li>The NRPN value defining the 14-bit value of what you want to set
+<ul>
+<li>For modulation depths and bipolar parameters, NRPN value 8192 means zero</li>
+</ul>
+</li>
+</ul>
+<p><strong>MSB options</strong></p>
+<ul>
+<li>0: Set the value of the parameter on all strings</li>
+<li>1 through 7: Set the modulation depth of the mod source to the parameter. (Env 2, Pressure, LFO A/B/X/Y, Random)</li>
+<li>8 through 15: Set the value of the parameter on string 1 through 8. (Ignored if the parameter is not multi-timbral)</li>
+</ul>
+<p><strong>NRPNs while receiving MPE is enabled</strong></p>
+<ul>
+<li>Active MPE manager channels apply NRPNs only to the channels in their zone
+<ul>
+<li>MSB 8 always refers to lowest string in the zone</li>
+<li>Global parameters set by MSB 0 always apply to all strings</li>
+</ul>
+</li>
+<li>Active MPE member channels only apply NRPNs with MSB 0
+<ul>
+<li>The value is only applied to the member channel’s string</li>
+<li>Global parameters always apply to all strings</li>
+</ul>
+</li>
+</ul>
+<p><strong>Relative value changes</strong></p>
+<ul>
+<li>Plinky supports data increment and decrement commands (CC 96 / 97)</li>
+</ul>
+<hr>
+<h3 id="2-nrpn-parameter-ids">2. NRPN Parameter ids</h3>
+<p><em>Add row and column to get the parameter index</em></p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th></th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Sound 1</strong></td>
+<td><strong>0</strong></td>
+<td>Shape</td>
+<td>Distortion</td>
+<td>Pitch</td>
+<td>Octave</td>
+<td>Glide</td>
+<td>Interval</td>
+</tr>
+<tr>
+<td><strong>Sound 2</strong></td>
+<td><strong>6</strong></td>
+<td>Noise</td>
+<td>Resonance</td>
+<td>Degree</td>
+<td>Scale</td>
+<td>Microtone</td>
+<td>Column</td>
+</tr>
+<tr>
+<td><strong>Envelope 1</strong></td>
+<td><strong>12</strong></td>
+<td>Sensitivity</td>
+<td>Attack 1</td>
+<td>Decay 1</td>
+<td>Sustain 1</td>
+<td>Release 1</td>
+<td>Root</td>
+</tr>
+<tr>
+<td><strong>Envelope 2</strong></td>
+<td><strong>18</strong></td>
+<td>Env 2 Level</td>
+<td>Attack 2</td>
+<td>Decay 2</td>
+<td>Sustain 2</td>
+<td>Release 2</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Delay</strong></td>
+<td><strong>24</strong></td>
+<td>Delay Send</td>
+<td>Delay Time</td>
+<td>Delay Ping Pong</td>
+<td>Delay Wobble</td>
+<td>Delay Feedback</td>
+<td>Tempo</td>
+</tr>
+<tr>
+<td><strong>Reverb</strong></td>
+<td><strong>30</strong></td>
+<td>Reverb Send</td>
+<td>Reverb Time</td>
+<td>Reverb Shimmer</td>
+<td>Reverb Wobble</td>
+<td>-</td>
+<td>Swing</td>
+</tr>
+<tr>
+<td><strong>Arp</strong></td>
+<td><strong>36</strong></td>
+<td>Arp Toggle</td>
+<td>Arp Order</td>
+<td>Arp Clock Div</td>
+<td>Arp Chance</td>
+<td>Arp Euclid Length</td>
+<td>Arp Octaves</td>
+</tr>
+<tr>
+<td><strong>Sequencer</strong></td>
+<td><strong>42</strong></td>
+<td>Latch Toggle</td>
+<td>Seq Order</td>
+<td>Seq Clock Div</td>
+<td>Seq Chance</td>
+<td>Seq Euclid Length</td>
+<td>Gate Length</td>
+</tr>
+<tr>
+<td><strong>Sampler 1</strong></td>
+<td><strong>48</strong></td>
+<td>Scrub</td>
+<td>Grain Size</td>
+<td>Play Speed</td>
+<td>Timestretch</td>
+<td>Sample ID</td>
+<td>Pattern ID</td>
+</tr>
+<tr>
+<td><strong>Sampler 2</strong></td>
+<td><strong>54</strong></td>
+<td>Scrub Jitter</td>
+<td>Size Jitter</td>
+<td>Speed Jitter</td>
+<td>-</td>
+<td>-</td>
+<td>Step Offset</td>
+</tr>
+<tr>
+<td><strong>LFO A</strong></td>
+<td><strong>60</strong></td>
+<td>LFO A CV Depth</td>
+<td>LFO A Offset</td>
+<td>LFO A Depth</td>
+<td>LFO A Rate</td>
+<td>LFO A Shape</td>
+<td>LFO A Symmetry</td>
+</tr>
+<tr>
+<td><strong>LFO B</strong></td>
+<td><strong>66</strong></td>
+<td>LFO B CV Depth</td>
+<td>LFO B Offset</td>
+<td>LFO B Depth</td>
+<td>LFO B Rate</td>
+<td>LFO B Shape</td>
+<td>LFO B Symmetry</td>
+</tr>
+<tr>
+<td><strong>LFO X</strong></td>
+<td><strong>72</strong></td>
+<td>LFO X CV Depth</td>
+<td>LFO X Offset</td>
+<td>LFO X Depth</td>
+<td>LFO X Rate</td>
+<td>LFO X Shape</td>
+<td>LFO X Symmetry</td>
+</tr>
+<tr>
+<td><strong>LFO Y</strong></td>
+<td><strong>78</strong></td>
+<td>LFO Y CV Depth</td>
+<td>LFO Y Offset</td>
+<td>LFO Y Depth</td>
+<td>LFO Y Rate</td>
+<td>LFO Y Shape</td>
+<td>LFO Y Symmetry</td>
+</tr>
+<tr>
+<td><strong>Mixer 1</strong></td>
+<td><strong>84</strong></td>
+<td>Synth Level</td>
+<td>Synth Wet/Dry</td>
+<td>HPF</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Mixer 2</strong></td>
+<td><strong>90</strong></td>
+<td>Input Level</td>
+<td>In Wet/Dry</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>Mix Width</td>
+</tr>
+</tbody>
+</table> </div>   </main> <!-- Right page nav — hidden below xl --> <aside class="hidden xl:block w-56 shrink-0 bg-base-200 border-l border-base-content/10 overflow-y-auto">  <div class="p-4"> <p class="text-sm font-semibold tracking-wide mb-2" style="color: color-mix(in oklch, var(--color-base-content) 70%, transparent)">On This Page</p> <ul class="menu menu-xs gap-0.5 p-0"> <li style="padding-left: 0px"> <a href="#1-setting-parameter-and-modulation-values-through-nrpn" class="text-sm"> 1. Setting parameter and modulation values through NRPN </a> </li><li style="padding-left: 0px"> <a href="#2-nrpn-parameter-ids" class="text-sm"> 2. NRPN Parameter ids </a> </li> </ul> </div>  </aside> </div> <!-- Left nav drawer --> <div class="drawer-side z-20 h-full"> <label for="nav-drawer" class="drawer-overlay"></label> <aside class="w-64 min-h-full bg-base-200 border-r border-base-content/10 overflow-y-auto">  <ul class="menu p-4"> <li class="menu-title">Release Notes</li> <li> <a href="/Plinky_LPE/release-notes/v0-5-0" class> v0.5.0 </a> </li> <li class="menu-title">References</li> <li> <a href="/Plinky_LPE/references/midi_implementation" class> Midi implementation </a> </li><li> <a href="/Plinky_LPE/references/mpe_implementation" class> MPE implementation </a> </li><li> <a href="/Plinky_LPE/references/nrpn_implementation" class="active"> NRPN implementation </a> </li><li> <a href="/Plinky_LPE/references/settings_menu" class> Settings Menu </a> </li> </ul>  </aside> </div> </div> </div> </div> <script type="module">document.querySelectorAll("table.table-content-fixed").forEach(l=>{const o=l.cloneNode(!0);o.style.cssText="position:absolute;visibility:hidden;width:auto;table-layout:auto;",Array.from(o.rows).forEach(t=>{Array.from(t.cells).forEach(e=>{e.style.whiteSpace="nowrap",e.style.width="auto"})}),document.body.appendChild(o);let r=0,s=0;Array.from(o.rows).forEach(t=>{t.cells[0]&&(r=Math.max(r,t.cells[0].offsetWidth));for(let e=1;e<t.cells.length;e++)s=Math.max(s,t.cells[e].offsetWidth)});const c=Math.max(...Array.from(o.rows).map(t=>t.cells.length));document.body.removeChild(o);const i=r+(c-1)*s;l.style.tableLayout="fixed",l.style.width=i+"px",Array.from(l.rows).forEach(t=>{t.cells[0]&&(t.cells[0].style.width=r+"px");for(let e=1;e<t.cells.length;e++)t.cells[e].style.width=s+"px"})});document.addEventListener("click",l=>{const o=l.target.closest("a");if(!o)return;const r=o.getAttribute("href");if(!r?.startsWith("#"))return;const s=document.getElementById(r.slice(1));if(!s)return;l.preventDefault();const c=document.querySelector("main");if(!c)return;const i=s.getBoundingClientRect().top-c.getBoundingClientRect().top+c.scrollTop;c.scrollTo({top:i,behavior:"smooth"})});</script></body></html>

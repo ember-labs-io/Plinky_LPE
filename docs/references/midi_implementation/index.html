@@ -1,0 +1,323 @@
+<!DOCTYPE html><html lang="en" data-theme="halloween"> <head><meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/Plinky_LPE/favicon.svg"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v6.4.8"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet"><title>Plinky - Lucky Phoenix Edition</title><link rel="stylesheet" href="/Plinky_LPE/_astro/Layout.Dn-mT-_y.css"></head> <body class="h-screen overflow-hidden"> <div class="h-full max-w-[1440px] mx-auto flex flex-col"> <!-- Topbar --> <div class="navbar bg-base-300 border-b border-base-content/10 shrink-0 z-10 px-4"> <label for="nav-drawer" class="btn btn-ghost btn-square lg:hidden"> <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg> </label>  <a href="/Plinky_LPE/" class="btn btn-ghost text-xl">Plinky - Lucky Phoenix Edition</a>  </div> <!-- Body --> <div class="flex-1 overflow-hidden"> <div class="drawer lg:drawer-open h-full"> <input id="nav-drawer" type="checkbox" class="drawer-toggle"> <div class="drawer-content flex h-full overflow-hidden"> <!-- Main content --> <main class="flex-1 overflow-y-auto p-8">    <div class="prose max-w-none"> <h2 id="midi-implementation">Midi implementation</h2>
+<ol>
+<li><a href="#1-affecting-pressure-with-the-modwheel">Affecting pressure with the modwheele</a></li>
+<li><a href="#2-midi-tuning-standard">Midi Tuning Standard</a></li>
+<li><a href="#3-yz-midi-controller">Y/Z Midi Controller</a></li>
+<li><a href="#4-channel-mode-messages">Channel Mode Messages</a></li>
+<li><a href="#5-parameter-cc-table">Parameter CC Table</a></li>
+<li><a href="#6-cc-lookup-table">CC Lookup Table</a></li>
+</ol>
+<hr>
+<h3 id="1-affecting-pressure-with-the-modwheel">1. Affecting pressure with the modwheel</h3>
+<p>Plinky strings played by midi use the highest value of aftertouch and the modwheel value (CC1) for their pressure. This means you can affect the pressure even if your midi keyboard doesn’t have aftertouch</p>
+<hr>
+<h3 id="2-midi-tuning-standard">2. Midi Tuning Standard</h3>
+<ul>
+<li>Plinky holds one set of alternative pitches for midi notes 0 to 96, which can be activated in the <a href="/Plinky_LPE/references/settings_menu#enable-midi-tuning">Settings Menu</a>. The set is empty by default</li>
+<li>The alternative pitches can be set by any variant of the Midi Tuning Standard. The “real time” and “bank” parameters are ignored; any Midi Tuning Standard message is applied to the one set immediately</li>
+</ul>
+<p><strong>How alternative pitches are used</strong></p>
+<ul>
+<li>For physical touches and CV in, Plinky finds the closest midi note to the pitch that would normally be played. For midi touches, Plinky uses the midi note</li>
+<li>If an alternative pitch is set for that midi note, Plinky plays that pitch instead</li>
+<li>If CV Quantize is off, CV touches don’t use alternative pitches</li>
+</ul>
+<hr>
+<h3 id="3-yz-midi-controller">3. Y/Z Midi Controller</h3>
+<ul>
+<li>If <a href="/Plinky_LPE/references/settings_menu#filter-2">Y/Z Controller</a> mode is on, Plinky sends out the position (Y) and pressure (Z) values of each string as CC 32-39 (position) and CC 40-47 (pressure)</li>
+<li>These values come directly from the touchplate an are unaffected by any parameters</li>
+</ul>
+<hr>
+<h3 id="4-channel-mode-messages">4. Channel Mode Messages</h3>
+<table>
+<thead>
+<tr>
+<th>CC number</th>
+<th>Message</th>
+<th>CC value</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>120</td>
+<td>All Sound Off</td>
+<td>Ignored</td>
+<td>Lifts sustain and sostenuto, ends midi note and silences the voice for each string played by midi</td>
+</tr>
+<tr>
+<td>121</td>
+<td>Reset All Controllers</td>
+<td>Ignored</td>
+<td>Resets mod wheel, sustain, sostenuto, pitchbend, aftertouch, NRPN number, RPN number for all midi channels</td>
+</tr>
+<tr>
+<td>122</td>
+<td>Local Control</td>
+<td>0-63: Off<br>64-127: On</td>
+<td>Sets the <a href="/Plinky_LPE/references/settings_menu#enable-local-control">Local Control</a> setting</td>
+</tr>
+<tr>
+<td>123</td>
+<td>All Notes Off</td>
+<td>Ignored</td>
+<td>Fakes a Note Off message to all playing midi touches</td>
+</tr>
+<tr>
+<td>124-127</td>
+<td>Mode</td>
+<td>N/A</td>
+<td><em>Not implemented. Plinky is always in Mode 3: Omni Mode off, Poly Mode on</em></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="5-parameter-cc-table">5. Parameter CC Table</h3>
+<table class="table-rows">
+<thead>
+<tr>
+<th>Section</th>
+<th>Parameter</th>
+<th>CC</th>
+<th></th>
+<th>Section</th>
+<th>Parameter</th>
+<th>CC</th>
+<th></th>
+<th>Section</th>
+<th>Parameter</th>
+<th>CC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>General</strong></td>
+<td>Pattern ID<br>Sample ID<br>Latch Toggle<br>HPF<br>Synth Level<br>Input Level<br>Synth Wet/Dry<br>in Wet/Dry</td>
+<td>83<br>82<br>69<br>31<br>7<br>89<br>8<br>90</td>
+<td></td>
+<td><strong>Sound</strong></td>
+<td>Shape<br>Noise<br>Distortion<br>Resonance<br>Pitch<br>Glide<br>Interval</td>
+<td>13<br>2<br>4<br>71<br>9<br>5<br>14</td>
+<td></td>
+<td><strong>Sampler</strong></td>
+<td>Scrub<br>Scrub Jitter<br>Grain Size<br>Size Jitter<br>Play Speed<br>Speed Jitter<br>Timestretch</td>
+<td>15<br>116<br>16<br>117<br>17<br>118<br>18</td>
+</tr>
+<tr>
+<td><strong>Env 1</strong></td>
+<td>Sensitivity<br>Attack 1<br>Decay 1<br>Sustain 1<br>Release 1</td>
+<td>3<br>73<br>75<br>74<br>72</td>
+<td></td>
+<td><strong>Arp</strong></td>
+<td>Arp Toggle<br>Arp Order<br>Arp Clock Div<br>Arp Chance<br>Arp Euclid Length<br>Arp Octaves</td>
+<td>102<br>103<br>104<br>105<br>106<br>107</td>
+<td></td>
+<td><strong>Delay</strong></td>
+<td>Delay Send<br>Delay Time<br>Delay Ping Pong<br>Delay Wobble<br>Delay Feedback</td>
+<td>94<br>12<br>112<br>113<br>95</td>
+</tr>
+<tr>
+<td><strong>Env 2</strong></td>
+<td>Env 2 Level<br>Attack 2<br>Decay 2<br>Sustain 2<br>Release 2</td>
+<td>19<br>20<br>21<br>22<br>23</td>
+<td></td>
+<td><strong>Seq</strong></td>
+<td>Seq Order<br>Seq Clock Div<br>Seq Chance<br>Seq Euclid Length<br>Gate Length<br>Step Offset</td>
+<td>108<br>109<br>110<br>111<br>11<br>85</td>
+<td></td>
+<td><strong>Reverb</strong></td>
+<td>Reverb Send<br>Reverb Time<br>Reverb Shimmer<br>Reverb Wobble</td>
+<td>91<br>92<br>93<br>114</td>
+</tr>
+<tr>
+<td><strong>LFO A</strong></td>
+<td>LFO A Rate<br>LFO A Depth<br>LFO A Offset</td>
+<td>24<br>25<br>26</td>
+<td></td>
+<td><strong>LFO X</strong></td>
+<td>LFO X Rate<br>LFO X Depth<br>LFO X Offset</td>
+<td>76<br>77<br>78</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>LFO B</strong></td>
+<td>LFO B Rate<br>LFO B Depth<br>LFO B Offset</td>
+<td>27<br>28<br>29</td>
+<td></td>
+<td><strong>LFO Y</strong></td>
+<td>LFO Y Rate<br>LFO Y Depth<br>LFO Y Offset</td>
+<td>79<br>80<br>81</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="6-cc-lookup-table">6. CC Lookup Table</h3>
+<p><em>Add row and column numbers to get the CC number</em></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>0</strong></td>
+<td>-</td>
+<td><em>[Mod Wheel]</em></td>
+<td>Noise</td>
+<td>Sensitivity</td>
+<td>Distortion</td>
+<td>Glide</td>
+<td><em>[Data MSB]</em></td>
+<td>Synth Level</td>
+</tr>
+<tr>
+<td><strong>8</strong></td>
+<td>Synth Wet/Dry</td>
+<td>Pitch</td>
+<td>-</td>
+<td>Gate Length</td>
+<td>Delay Time</td>
+<td>Shape</td>
+<td>Interval</td>
+<td>Scrub</td>
+</tr>
+<tr>
+<td><strong>16</strong></td>
+<td>Grain Size</td>
+<td>Play Speed</td>
+<td>Timestretch</td>
+<td>Env 2 Level</td>
+<td>Attack 2</td>
+<td>Decay 2</td>
+<td>Sustain 2</td>
+<td>Release 2</td>
+</tr>
+<tr>
+<td><strong>24</strong></td>
+<td>LFO A Rate</td>
+<td>LFO A Depth</td>
+<td>LFO A Offset</td>
+<td>LFO B Rate</td>
+<td>LFO B Depth</td>
+<td>LFO B Offset</td>
+<td>-</td>
+<td>HPF</td>
+</tr>
+<tr>
+<td><strong>32-63</strong></td>
+<td>-</td>
+<td>-</td>
+<td><em>[Reserved</em></td>
+<td><em>for</em></td>
+<td><em>CC14</em></td>
+<td><em>LSB]</em></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>64</strong></td>
+<td><em>[Sustain]</em></td>
+<td>-</td>
+<td><em>[Sostenuto]</em></td>
+<td>-</td>
+<td>-</td>
+<td>Latch Toggle</td>
+<td>-</td>
+<td>Resonance</td>
+</tr>
+<tr>
+<td><strong>72</strong></td>
+<td>Release 1</td>
+<td>Attack 1</td>
+<td>Sustain 1</td>
+<td>Decay 1</td>
+<td>LFO X Rate</td>
+<td>LFO X Depth</td>
+<td>LFO X Offset</td>
+<td>LFO Y Rate</td>
+</tr>
+<tr>
+<td><strong>80</strong></td>
+<td>LFO Y Depth</td>
+<td>LFO Y Offset</td>
+<td>Sample ID</td>
+<td>Pattern ID</td>
+<td>-</td>
+<td>Step Offset</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>88</strong></td>
+<td>-</td>
+<td>Input Level</td>
+<td>in Wet/Dry</td>
+<td>Reverb Send</td>
+<td>Reverb Time</td>
+<td>Reverb Shimmer</td>
+<td>Delay Send</td>
+<td>Delay Feedback</td>
+</tr>
+<tr>
+<td><strong>96</strong></td>
+<td><em>[Data Increment]</em></td>
+<td><em>[Data Decrement]</em></td>
+<td><em>[NRPN LSB]</em></td>
+<td><em>[NRPN MSB]</em></td>
+<td><em>[RPN LSB]</em></td>
+<td><em>[RPN MSB]</em></td>
+<td>Arp Toggle</td>
+<td>Arp Order</td>
+</tr>
+<tr>
+<td><strong>104</strong></td>
+<td>Arp Clock Div</td>
+<td>Arp Chance</td>
+<td>Arp Euclid Length</td>
+<td>Arp Octaves</td>
+<td>Seq Order</td>
+<td>Seq Clock Div</td>
+<td>Seq Chance</td>
+<td>Seq Euclid Length</td>
+</tr>
+<tr>
+<td><strong>112</strong></td>
+<td>Delay Ping Pong</td>
+<td>Delay Wobble</td>
+<td>Reverb Wobble</td>
+<td>-</td>
+<td>Scrub Jitter</td>
+<td>Size Jitter</td>
+<td>Speed Jitter</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>120</strong></td>
+<td><em>[All Sound Off]</em></td>
+<td><em>[Reset All Ctrl]</em></td>
+<td><em>[Local Control]</em></td>
+<td><em>[All Notes Off]</em></td>
+<td><em>[Omni Mode Off]</em></td>
+<td><em>[Omni Mode On]</em></td>
+<td><em>[Mono Mode On]</em></td>
+<td><em>[Poly Mode On]</em></td>
+</tr>
+</tbody>
+</table> </div>   </main> <!-- Right page nav — hidden below xl --> <aside class="hidden xl:block w-56 shrink-0 bg-base-200 border-l border-base-content/10 overflow-y-auto">  <div class="p-4"> <p class="text-sm font-semibold tracking-wide mb-2" style="color: color-mix(in oklch, var(--color-base-content) 70%, transparent)">On This Page</p> <ul class="menu menu-xs gap-0.5 p-0"> <li style="padding-left: 0px"> <a href="#1-affecting-pressure-with-the-modwheel" class="text-sm"> 1. Affecting pressure with the modwheel </a> </li><li style="padding-left: 0px"> <a href="#2-midi-tuning-standard" class="text-sm"> 2. Midi Tuning Standard </a> </li><li style="padding-left: 0px"> <a href="#3-yz-midi-controller" class="text-sm"> 3. Y/Z Midi Controller </a> </li><li style="padding-left: 0px"> <a href="#4-channel-mode-messages" class="text-sm"> 4. Channel Mode Messages </a> </li><li style="padding-left: 0px"> <a href="#5-parameter-cc-table" class="text-sm"> 5. Parameter CC Table </a> </li><li style="padding-left: 0px"> <a href="#6-cc-lookup-table" class="text-sm"> 6. CC Lookup Table </a> </li> </ul> </div>  </aside> </div> <!-- Left nav drawer --> <div class="drawer-side z-20 h-full"> <label for="nav-drawer" class="drawer-overlay"></label> <aside class="w-64 min-h-full bg-base-200 border-r border-base-content/10 overflow-y-auto">  <ul class="menu p-4"> <li class="menu-title">Release Notes</li> <li> <a href="/Plinky_LPE/release-notes/v0-5-0" class> v0.5.0 </a> </li> <li class="menu-title">References</li> <li> <a href="/Plinky_LPE/references/midi_implementation" class="active"> Midi implementation </a> </li><li> <a href="/Plinky_LPE/references/mpe_implementation" class> MPE implementation </a> </li><li> <a href="/Plinky_LPE/references/nrpn_implementation" class> NRPN implementation </a> </li><li> <a href="/Plinky_LPE/references/settings_menu" class> Settings Menu </a> </li> </ul>  </aside> </div> </div> </div> </div> <script type="module">document.querySelectorAll("table.table-content-fixed").forEach(l=>{const o=l.cloneNode(!0);o.style.cssText="position:absolute;visibility:hidden;width:auto;table-layout:auto;",Array.from(o.rows).forEach(t=>{Array.from(t.cells).forEach(e=>{e.style.whiteSpace="nowrap",e.style.width="auto"})}),document.body.appendChild(o);let r=0,s=0;Array.from(o.rows).forEach(t=>{t.cells[0]&&(r=Math.max(r,t.cells[0].offsetWidth));for(let e=1;e<t.cells.length;e++)s=Math.max(s,t.cells[e].offsetWidth)});const c=Math.max(...Array.from(o.rows).map(t=>t.cells.length));document.body.removeChild(o);const i=r+(c-1)*s;l.style.tableLayout="fixed",l.style.width=i+"px",Array.from(l.rows).forEach(t=>{t.cells[0]&&(t.cells[0].style.width=r+"px");for(let e=1;e<t.cells.length;e++)t.cells[e].style.width=s+"px"})});document.addEventListener("click",l=>{const o=l.target.closest("a");if(!o)return;const r=o.getAttribute("href");if(!r?.startsWith("#"))return;const s=document.getElementById(r.slice(1));if(!s)return;l.preventDefault();const c=document.querySelector("main");if(!c)return;const i=s.getBoundingClientRect().top-c.getBoundingClientRect().top+c.scrollTop;c.scrollTo({top:i,behavior:"smooth"})});</script></body></html>
